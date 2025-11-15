@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pendampingan PMP Sekolah</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981 var(--progress, 0%), #e5e7eb var(--progress, 0%));
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="min-h-full bg-gray-50">
+  <div id="app" class="min-h-full"><!-- Login Screen -->
+   <div id="login-screen" class="min-h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="max-w-md w-full space-y-8 p-8">
+     <div class="text-center">
+      <div class="mx-auto w-20 h-20 bg-blue-800 rounded-full flex items-center justify-center mb-6">
+       <svg class="w-12 h-12 text-white" fill="currentColor" viewbox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+       </svg>
+      </div>
+      <h2 id="login-title" class="text-3xl font-bold text-gray-900">Sistem Pendampingan PMP</h2>
+      <p class="mt-2 text-sm text-gray-600">Kementerian Pendidikan Dasar dan Menengah</p>
+      <p class="text-sm text-gray-600">Silakan masuk dengan kredensial Anda</p>
+     </div>
+     <div class="bg-white rounded-lg shadow-lg p-8">
+      <form id="login-form" class="space-y-6">
+       <div><label for="login-name" class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label> <input type="text" id="login-name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan nama lengkap Anda">
+       </div>
+       <div><label for="login-nip" class="block text-sm font-medium text-gray-700 mb-2">NIP (Nomor Induk Pegawai)</label> <input type="text" id="login-nip" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan NIP Anda">
+       </div>
+       <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+        Nama dan NIP harus diisi dengan benar.
+       </div><button type="submit" id="login-btn" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors font-medium"> <span class="btn-text">Masuk ke Sistem</span> <span class="loading-text hidden">Memverifikasi...</span> </button>
+      </form>
+      <div class="mt-6 text-center">
+       <p class="text-xs text-gray-500">Sistem ini khusus untuk Pengawas Sekolah<br>
+         Kementerian Pendidikan Dasar dan Menengah</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Main Application (Hidden initially) -->
+   <div id="main-app" class="hidden"><!-- Header -->
+    <header class="bg-blue-800 text-white shadow-lg">
+     <div class="max-w-7xl mx-auto px-4 py-6">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center space-x-4">
+        <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center">
+         <svg class="w-8 h-8 text-blue-800" fill="currentColor" viewbox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+         </svg>
+        </div>
+        <div>
+         <h1 id="system-title" class="text-2xl font-bold">Sistem Pendampingan PMP Sekolah</h1>
+         <p id="ministry-name" class="text-blue-200">Kementerian Pendidikan</p>
+        </div>
+       </div>
+       <div class="text-right">
+        <div class="mb-2">
+         <p id="logged-user-name" class="text-sm font-medium text-white"></p>
+         <p id="logged-user-nip" class="text-xs text-blue-200"></p>
+        </div>
+        <div>
+         <p class="text-sm text-blue-200">Kementerian Pendidikan Dasar dan Menengah</p><button onclick="logout()" class="text-xs text-blue-200 hover:text-white underline"> Keluar </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </header><!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+     <div class="max-w-7xl mx-auto px-4">
+      <div class="flex space-x-8"><button onclick="showSection('dashboard')" class="nav-btn py-4 px-2 border-b-2 border-blue-500 text-blue-600 font-medium"> Dashboard </button> <button onclick="showSection('schools')" class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700"> Sekolah Binaan </button> <button onclick="showSection('programs')" class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700"> Program RTL </button> <button onclick="showSection('evaluation')" class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700"> Evaluasi </button> <button onclick="showSection('recommendations')" class="nav-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700"> Rekomendasi </button>
+      </div>
+     </div>
+    </nav><!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8"><!-- Dashboard Section -->
+     <div id="dashboard-section" class="section">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8"><!-- Supervisor Data Input -->
+       <div class="lg:col-span-1">
+        <div class="bg-white rounded-lg shadow-md p-6">
+         <h2 class="text-xl font-semibold text-gray-800 mb-4">Data Pengawas</h2>
+         <form id="supervisor-form" class="space-y-4">
+          <div><label for="supervisor-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Pengawas</label> <input type="text" id="supervisor-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div><label for="supervisor-nip" class="block text-sm font-medium text-gray-700 mb-1">NIP</label> <input type="text" id="supervisor-nip" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div><label for="supervision-level" class="block text-sm font-medium text-gray-700 mb-1">Jenjang Binaan</label> <select id="supervision-level" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="">Pilih Jenjang</option> <option value="SD">SD</option> <option value="SMP">SMP</option> <option value="SMA">SMA</option> <option value="SMK">SMK</option> </select>
+          </div>
+          <div><label for="program-year" class="block text-sm font-medium text-gray-700 mb-1">Tahun Periode Program</label> <input type="text" id="program-year" placeholder="2024" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div><button type="submit" id="save-supervisor-btn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors"> <span class="btn-text">Simpan Data Pengawas</span> <span class="loading-text hidden">Menyimpan...</span> </button>
+         </form>
+        </div>
+       </div><!-- Summary Dashboard -->
+       <div class="lg:col-span-2">
+        <div class="bg-white rounded-lg shadow-md p-6">
+         <h2 class="text-xl font-semibold text-gray-800 mb-6">Ringkasan Capaian</h2><!-- Progress Overview -->
+         <div class="mb-8">
+          <div class="flex justify-between items-center mb-2"><span class="text-sm font-medium text-gray-700">Status Implementasi Program</span> <span id="overall-progress-text" class="text-sm font-medium text-gray-900">0% Terlaksana</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+           <div id="overall-progress-bar" class="bg-green-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+         </div><!-- Key Metrics -->
+         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="text-center p-4 bg-blue-50 rounded-lg">
+           <div id="total-schools" class="text-3xl font-bold text-blue-600">
+            0
+           </div>
+           <div class="text-sm text-gray-600">
+            Sekolah Binaan
+           </div>
+          </div>
+          <div class="text-center p-4 bg-green-50 rounded-lg">
+           <div id="active-programs" class="text-3xl font-bold text-green-600">
+            0
+           </div>
+           <div class="text-sm text-gray-600">
+            Program Aktif
+           </div>
+          </div>
+          <div class="text-center p-4 bg-purple-50 rounded-lg">
+           <div id="avg-improvement" class="text-3xl font-bold text-purple-600">
+            0%
+           </div>
+           <div class="text-sm text-gray-600">
+            Rata-rata Peningkatan
+           </div>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Schools Section -->
+     <div id="schools-section" class="section hidden">
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Daftar Sekolah Binaan</h2><button onclick="showAddSchoolForm()" id="add-school-btn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"> <span class="btn-text">Tambah Sekolah</span> </button>
+       </div><!-- Add School Form -->
+       <div id="add-school-form" class="hidden mb-6 p-4 bg-gray-50 rounded-lg">
+        <h3 class="text-lg font-medium text-gray-800 mb-4">Tambah Sekolah Binaan</h3>
+        <form id="school-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+         <div><label for="school-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Sekolah</label> <input type="text" id="school-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+         </div>
+         <div><label for="npsn" class="block text-sm font-medium text-gray-700 mb-1">NPSN</label> <input type="text" id="npsn" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+         </div>
+         <div class="md:col-span-2"><label for="focus-indicators" class="block text-sm font-medium text-gray-700 mb-1">3 Indikator Utama Fokus BENAHI</label> <textarea id="focus-indicators" rows="3" placeholder="Contoh: Literasi, Kualitas Pembelajaran, Iklim Keamanan" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+         </div>
+         <div class="md:col-span-2 flex space-x-3"><button type="submit" id="save-school-btn" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors"> <span class="btn-text">Simpan Sekolah</span> <span class="loading-text hidden">Menyimpan...</span> </button> <button type="button" onclick="hideAddSchoolForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors"> Batal </button>
+         </div>
+        </form>
+       </div><!-- Schools List -->
+       <div id="schools-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><!-- Schools will be populated here -->
+       </div>
+      </div>
+     </div><!-- Programs Section -->
+     <div id="programs-section" class="section hidden">
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Rencana Program Tindak Lanjut (RTL)</h2><button onclick="showAddProgramForm()" id="add-program-btn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"> <span class="btn-text">Tambah Program</span> </button>
+       </div><!-- Add Program Form -->
+       <div id="add-program-form" class="hidden mb-6 p-4 bg-gray-50 rounded-lg">
+        <h3 class="text-lg font-medium text-gray-800 mb-4">Tambah Program RTL</h3>
+        <form id="program-form" class="space-y-4">
+         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label for="program-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Program/Kegiatan</label> <input type="text" id="program-name" placeholder="Workshop KOSP Berbasis Refleksi" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+          <div><label for="schedule" class="block text-sm font-medium text-gray-700 mb-1">Jadwal Pelaksanaan</label> <input type="text" id="schedule" placeholder="Januari - Maret 2024" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+          </div>
+         </div>
+         <div><label for="program-objective" class="block text-sm font-medium text-gray-700 mb-1">Tujuan Program (Kualitatif)</label> <textarea id="program-objective" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+         </div>
+         <div><label for="target-achievement" class="block text-sm font-medium text-gray-700 mb-1">Target Capaian (Kuantitatif)</label> <textarea id="target-achievement" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+         </div>
+         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label for="baseline-data" class="block text-sm font-medium text-gray-700 mb-1">Data Baseline (Data Awal)</label> <textarea id="baseline-data" rows="3" placeholder="Persentase Guru Menggunakan Active Learning: 30%" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <div><label for="final-achievement" class="block text-sm font-medium text-gray-700 mb-1">Data Capaian Akhir</label> <textarea id="final-achievement" rows="3" placeholder="Persentase Guru Menggunakan Active Learning: 75%" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+         </div>
+         <div class="flex space-x-3"><button type="submit" id="save-program-btn" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors"> <span class="btn-text">Simpan Program</span> <span class="loading-text hidden">Menyimpan...</span> </button> <button type="button" onclick="hideAddProgramForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors"> Batal </button>
+         </div>
+        </form>
+       </div><!-- Programs List -->
+       <div id="programs-list" class="space-y-4"><!-- Programs will be populated here -->
+       </div>
+      </div>
+     </div><!-- Evaluation Section -->
+     <div id="evaluation-section" class="section hidden">
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <h2 class="text-xl font-semibold text-gray-800 mb-6">Evaluasi Pelaksanaan &amp; Mitigasi</h2>
+       <div id="evaluation-list" class="space-y-6"><!-- Evaluation items will be populated here -->
+       </div>
+      </div>
+     </div><!-- Recommendations Section -->
+     <div id="recommendations-section" class="section hidden">
+      <div class="bg-white rounded-lg shadow-md p-6">
+       <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Rekomendasi Strategis</h2><button onclick="showAddRecommendationForm()" id="add-recommendation-btn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"> <span class="btn-text">Tambah Rekomendasi</span> </button>
+       </div><!-- Add Recommendation Form -->
+       <div id="add-recommendation-form" class="hidden mb-6 p-4 bg-gray-50 rounded-lg">
+        <h3 class="text-lg font-medium text-gray-800 mb-4">Tambah Rekomendasi</h3>
+        <form id="recommendation-form" class="space-y-4">
+         <div><label for="recommendations" class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi untuk Tahun Program Selanjutnya</label> <textarea id="recommendations" rows="6" placeholder="Berdasarkan data capaian akhir, rekomendasi strategis untuk Kepala Sekolah dan Dinas Pendidikan..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+         </div>
+         <div class="flex space-x-3"><button type="submit" id="save-recommendation-btn" class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors"> <span class="btn-text">Simpan Rekomendasi</span> <span class="loading-text hidden">Menyimpan...</span> </button> <button type="button" onclick="hideAddRecommendationForm()" class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition-colors"> Batal </button>
+         </div>
+        </form>
+       </div><!-- Recommendations List -->
+       <div id="recommendations-list" class="space-y-4"><!-- Recommendations will be populated here -->
+       </div>
+      </div>
+     </div>
+    </main>
+   </div>
+  </div>
+  <script>
+        // Configuration
+        const defaultConfig = {
+            system_title: "Sistem Pendampingan PMP Sekolah",
+            ministry_name: "BPMP Papua Barat",
+            primary_button_text: "Tambah Data",
+            background_color: "#f9fafb",
+            surface_color: "#ffffff",
+            text_color: "#1f2937",
+            primary_action_color: "#2563eb",
+            secondary_action_color: "#6b7280"
+        };
+
+        // Global variables
+        let allData = [];
+        let currentRecordCount = 0;
+        let currentUser = null;
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+                currentRecordCount = data.length;
+                updateDashboard();
+                renderSchools();
+                renderPrograms();
+                renderEvaluations();
+                renderRecommendations();
+            }
+        };
+
+        // Initialize SDKs
+        async function initializeApp() {
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('system-title').textContent = config.system_title || defaultConfig.system_title;
+                        document.getElementById('ministry-name').textContent = config.ministry_name || defaultConfig.ministry_name;
+                        
+                        const buttonTexts = document.querySelectorAll('.btn-text');
+                        buttonTexts.forEach(btn => {
+                            if (btn.textContent.includes('Tambah')) {
+                                btn.textContent = btn.textContent.replace('Tambah Data', config.primary_button_text || defaultConfig.primary_button_text);
+                            }
+                        });
+
+                        // Apply colors
+                        document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+                        document.body.style.color = config.text_color || defaultConfig.text_color;
+                        
+                        const surfaces = document.querySelectorAll('.bg-white');
+                        surfaces.forEach(surface => {
+                            surface.style.backgroundColor = config.surface_color || defaultConfig.surface_color;
+                        });
+
+                        const primaryButtons = document.querySelectorAll('.bg-blue-600, .bg-green-600');
+                        primaryButtons.forEach(btn => {
+                            btn.style.backgroundColor = config.primary_action_color || defaultConfig.primary_action_color;
+                        });
+
+                        const secondaryButtons = document.querySelectorAll('.bg-gray-500');
+                        secondaryButtons.forEach(btn => {
+                            btn.style.backgroundColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+                        });
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.background_color || defaultConfig.background_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ background_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.surface_color || defaultConfig.surface_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ surface_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ text_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ primary_action_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ secondary_action_color: value });
+                                    }
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["system_title", config.system_title || defaultConfig.system_title],
+                        ["ministry_name", config.ministry_name || defaultConfig.ministry_name],
+                        ["primary_button_text", config.primary_button_text || defaultConfig.primary_button_text]
+                    ])
+                });
+            }
+        }
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            event.target.classList.remove('border-transparent', 'text-gray-500');
+            event.target.classList.add('border-blue-500', 'text-blue-600');
+        }
+
+        // Form management functions
+        function showAddSchoolForm() {
+            document.getElementById('add-school-form').classList.remove('hidden');
+        }
+
+        function hideAddSchoolForm() {
+            document.getElementById('add-school-form').classList.add('hidden');
+            document.getElementById('school-form').reset();
+        }
+
+        function showAddProgramForm() {
+            document.getElementById('add-program-form').classList.remove('hidden');
+        }
+
+        function hideAddProgramForm() {
+            document.getElementById('add-program-form').classList.add('hidden');
+            document.getElementById('program-form').reset();
+        }
+
+        function showAddRecommendationForm() {
+            document.getElementById('add-recommendation-form').classList.remove('hidden');
+        }
+
+        function hideAddRecommendationForm() {
+            document.getElementById('add-recommendation-form').classList.add('hidden');
+            document.getElementById('recommendation-form').reset();
+        }
+
+        // Data management functions
+        async function saveData(data) {
+            if (currentRecordCount >= 999) {
+                showInlineMessage("Batas maksimum 999 data telah tercapai. Silakan hapus beberapa data terlebih dahulu.", "error");
+                return false;
+            }
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create(data);
+                if (result.isOk) {
+                    showInlineMessage("Data berhasil disimpan!", "success");
+                    return true;
+                } else {
+                    showInlineMessage("Gagal menyimpan data. Silakan coba lagi.", "error");
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        async function updateData(data) {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.update(data);
+                if (result.isOk) {
+                    showInlineMessage("Data berhasil diperbarui!", "success");
+                    return true;
+                } else {
+                    showInlineMessage("Gagal memperbarui data. Silakan coba lagi.", "error");
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        async function deleteData(data) {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.delete(data);
+                if (result.isOk) {
+                    showInlineMessage("Data berhasil dihapus!", "success");
+                    return true;
+                } else {
+                    showInlineMessage("Gagal menghapus data. Silakan coba lagi.", "error");
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // UI helper functions
+        function showInlineMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 right-4 p-4 rounded-md shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-100 text-green-800 border border-green-200' : 
+                'bg-red-100 text-red-800 border border-red-200'
+            }`;
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        function setLoadingState(button, isLoading) {
+            const btnText = button.querySelector('.btn-text');
+            const loadingText = button.querySelector('.loading-text');
+            
+            if (isLoading) {
+                btnText.classList.add('hidden');
+                loadingText.classList.remove('hidden');
+                button.disabled = true;
+            } else {
+                btnText.classList.remove('hidden');
+                loadingText.classList.add('hidden');
+                button.disabled = false;
+            }
+        }
+
+        // Dashboard functions
+        function updateDashboard() {
+            const supervisorData = allData.filter(item => item.type === 'supervisor');
+            const schoolsData = allData.filter(item => item.type === 'school');
+            const programsData = allData.filter(item => item.type === 'program');
+            
+            // Update metrics
+            document.getElementById('total-schools').textContent = schoolsData.length;
+            document.getElementById('active-programs').textContent = programsData.length;
+            
+            // Calculate average improvement
+            const programsWithData = programsData.filter(p => p.baseline_data && p.final_achievement);
+            let avgImprovement = 0;
+            if (programsWithData.length > 0) {
+                const improvements = programsWithData.map(p => {
+                    const baseline = extractPercentage(p.baseline_data);
+                    const final = extractPercentage(p.final_achievement);
+                    return final - baseline;
+                });
+                avgImprovement = improvements.reduce((a, b) => a + b, 0) / improvements.length;
+            }
+            
+            document.getElementById('avg-improvement').textContent = Math.round(avgImprovement) + '%';
+            
+            // Update progress bar
+            const completedPrograms = programsData.filter(p => p.final_achievement).length;
+            const totalPrograms = programsData.length;
+            const progressPercentage = totalPrograms > 0 ? (completedPrograms / totalPrograms) * 100 : 0;
+            
+            document.getElementById('overall-progress-bar').style.width = progressPercentage + '%';
+            document.getElementById('overall-progress-text').textContent = Math.round(progressPercentage) + '% Terlaksana';
+        }
+
+        function extractPercentage(text) {
+            const match = text.match(/(\d+)%/);
+            return match ? parseInt(match[1]) : 0;
+        }
+
+        // Render functions
+        function renderSchools() {
+            const schoolsData = allData.filter(item => item.type === 'school');
+            const container = document.getElementById('schools-list');
+            
+            if (schoolsData.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8">Belum ada sekolah binaan yang ditambahkan.</div>';
+                return;
+            }
+            
+            container.innerHTML = schoolsData.map(school => `
+                <div class="bg-white border border-gray-200 rounded-lg p-4 card-hover">
+                    <h3 class="font-semibold text-gray-800 mb-2">${school.school_name}</h3>
+                    <p class="text-sm text-gray-600 mb-2">NPSN: ${school.npsn}</p>
+                    <div class="mb-3">
+                        <p class="text-xs font-medium text-gray-700 mb-1">Fokus BENAHI:</p>
+                        <p class="text-xs text-gray-600">${school.focus_indicators}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <a href="https://raporpendidikan.kemdikbud.go.id" target="_blank" rel="noopener noreferrer" 
+                           class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded hover:bg-blue-200 transition-colors">
+                            Rapor Pendidikan
+                        </a>
+                        <button onclick="deleteSchool('${school.__backendId}')" 
+                                class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded hover:bg-red-200 transition-colors">
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPrograms() {
+            const programsData = allData.filter(item => item.type === 'program');
+            const container = document.getElementById('programs-list');
+            
+            if (programsData.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8">Belum ada program RTL yang ditambahkan.</div>';
+                return;
+            }
+            
+            container.innerHTML = programsData.map(program => `
+                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">${program.program_name}</h3>
+                        <button onclick="deleteProgram('${program.__backendId}')" 
+                                class="text-red-600 hover:text-red-800 text-sm">
+                            Hapus
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Jadwal:</p>
+                            <p class="text-sm text-gray-600">${program.schedule}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-700">Status:</p>
+                            <span class="inline-block px-2 py-1 text-xs rounded ${
+                                program.final_achievement ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                            }">
+                                ${program.final_achievement ? 'Selesai' : 'Dalam Proses'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-sm font-medium text-gray-700 mb-1">Tujuan Program:</p>
+                        <p class="text-sm text-gray-600">${program.program_objective}</p>
+                    </div>
+                    <div class="mb-4">
+                        <p class="text-sm font-medium text-gray-700 mb-1">Target Capaian:</p>
+                        <p class="text-sm text-gray-600">${program.target_achievement}</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm font-medium text-gray-700 mb-1">Data Baseline:</p>
+                            <p class="text-sm text-gray-600">${program.baseline_data}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-700 mb-1">Capaian Akhir:</p>
+                            <p class="text-sm text-gray-600">${program.final_achievement || 'Belum diisi'}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderEvaluations() {
+            const programsData = allData.filter(item => item.type === 'program');
+            const container = document.getElementById('evaluation-list');
+            
+            if (programsData.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8">Belum ada program untuk dievaluasi.</div>';
+                return;
+            }
+            
+            container.innerHTML = programsData.map(program => `
+                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">${program.program_name}</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-3">Status Pelaksanaan</h4>
+                            <div class="space-y-3">
+                                <label class="flex items-center">
+                                    <input type="radio" name="status-${program.__backendId}" value="good" 
+                                           ${program.status === 'good' ? 'checked' : ''}
+                                           onchange="updateProgramStatus('${program.__backendId}', 'good')"
+                                           class="mr-2">
+                                    <span class="text-green-600">✓ Program Berjalan Baik</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="status-${program.__backendId}" value="needs_improvement"
+                                           ${program.status === 'needs_improvement' ? 'checked' : ''}
+                                           onchange="updateProgramStatus('${program.__backendId}', 'needs_improvement')"
+                                           class="mr-2">
+                                    <span class="text-yellow-600">⚠ Program Perlu Perbaikan</span>
+                                </label>
+                            </div>
+                            
+                            ${program.status === 'good' ? `
+                                <div class="mt-3">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Catatan Keberhasilan:</label>
+                                    <textarea onchange="updateSuccessNotes('${program.__backendId}', this.value)"
+                                              class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                              rows="3">${program.success_notes || ''}</textarea>
+                                </div>
+                            ` : ''}
+                            
+                            ${program.status === 'needs_improvement' ? `
+                                <div class="mt-3">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Catatan Perbaikan:</label>
+                                    <textarea onchange="updateImprovementNotes('${program.__backendId}', this.value)"
+                                              class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                              rows="3">${program.improvement_notes || ''}</textarea>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div>
+                            <h4 class="font-medium text-gray-700 mb-3">Analisis Masalah & Mitigasi</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Penyebab Kurang Optimal:</label>
+                                    <textarea onchange="updateProblemAnalysis('${program.__backendId}', this.value)"
+                                              class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                              rows="3"
+                                              placeholder="Keterbatasan waktu pendampingan oleh Pengawas">${program.problem_analysis || ''}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Mitigasi yang Diusulkan:</label>
+                                    <textarea onchange="updateMitigationPlan('${program.__backendId}', this.value)"
+                                              class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+                                              rows="3"
+                                              placeholder="Mendelegasikan pendampingan teknis kepada Guru Inti/Komite Pembelajaran">${program.mitigation_plan || ''}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderRecommendations() {
+            const recommendationsData = allData.filter(item => item.type === 'recommendation');
+            const container = document.getElementById('recommendations-list');
+            
+            if (recommendationsData.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8">Belum ada rekomendasi yang ditambahkan.</div>';
+                return;
+            }
+            
+            container.innerHTML = recommendationsData.map(rec => `
+                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">Rekomendasi Strategis</h3>
+                        <button onclick="deleteRecommendation('${rec.__backendId}')" 
+                                class="text-red-600 hover:text-red-800 text-sm">
+                            Hapus
+                        </button>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-blue-400 p-4">
+                        <p class="text-sm text-gray-700 whitespace-pre-wrap">${rec.recommendations}</p>
+                    </div>
+                    <div class="mt-3 text-xs text-gray-500">
+                        Dibuat: ${new Date(rec.created_at).toLocaleDateString('id-ID')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Login functions
+        function showLogin() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+        }
+
+        function logout() {
+            currentUser = null;
+            showLogin();
+            document.getElementById('login-form').reset();
+            showInlineMessage("Anda telah keluar dari sistem", "success");
+        }
+
+        // Event handlers
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('login-btn');
+            const errorDiv = document.getElementById('login-error');
+            setLoadingState(button, true);
+            errorDiv.classList.add('hidden');
+            
+            const name = document.getElementById('login-name').value.trim();
+            const nip = document.getElementById('login-nip').value.trim();
+            
+            // Simple validation
+            if (!name || !nip || name.length < 3 || nip.length < 8) {
+                errorDiv.classList.remove('hidden');
+                setLoadingState(button, false);
+                return;
+            }
+            
+            // Simulate login process
+            setTimeout(() => {
+                currentUser = { name, nip };
+                document.getElementById('logged-user-name').textContent = name;
+                document.getElementById('logged-user-nip').textContent = `NIP: ${nip}`;
+                
+                // Auto-fill supervisor form if empty
+                const supervisorNameField = document.getElementById('supervisor-name');
+                const supervisorNipField = document.getElementById('supervisor-nip');
+                if (!supervisorNameField.value) supervisorNameField.value = name;
+                if (!supervisorNipField.value) supervisorNipField.value = nip;
+                
+                showMainApp();
+                setLoadingState(button, false);
+                showInlineMessage(`Selamat datang, ${name}!`, "success");
+            }, 1000);
+        });
+
+        document.getElementById('supervisor-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('save-supervisor-btn');
+            setLoadingState(button, true);
+            
+            const data = {
+                id: 'supervisor-' + Date.now(),
+                type: 'supervisor',
+                supervisor_name: document.getElementById('supervisor-name').value,
+                supervisor_nip: document.getElementById('supervisor-nip').value,
+                supervision_level: document.getElementById('supervision-level').value,
+                program_year: document.getElementById('program-year').value,
+                created_at: new Date().toISOString()
+            };
+            
+            const success = await saveData(data);
+            if (success) {
+                this.reset();
+            }
+            
+            setLoadingState(button, false);
+        });
+
+        document.getElementById('school-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('save-school-btn');
+            setLoadingState(button, true);
+            
+            const data = {
+                id: 'school-' + Date.now(),
+                type: 'school',
+                school_name: document.getElementById('school-name').value,
+                npsn: document.getElementById('npsn').value,
+                focus_indicators: document.getElementById('focus-indicators').value,
+                created_at: new Date().toISOString()
+            };
+            
+            const success = await saveData(data);
+            if (success) {
+                hideAddSchoolForm();
+            }
+            
+            setLoadingState(button, false);
+        });
+
+        document.getElementById('program-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('save-program-btn');
+            setLoadingState(button, true);
+            
+            const data = {
+                id: 'program-' + Date.now(),
+                type: 'program',
+                program_name: document.getElementById('program-name').value,
+                program_objective: document.getElementById('program-objective').value,
+                target_achievement: document.getElementById('target-achievement').value,
+                schedule: document.getElementById('schedule').value,
+                baseline_data: document.getElementById('baseline-data').value,
+                final_achievement: document.getElementById('final-achievement').value,
+                created_at: new Date().toISOString()
+            };
+            
+            const success = await saveData(data);
+            if (success) {
+                hideAddProgramForm();
+            }
+            
+            setLoadingState(button, false);
+        });
+
+        document.getElementById('recommendation-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('save-recommendation-btn');
+            setLoadingState(button, true);
+            
+            const data = {
+                id: 'recommendation-' + Date.now(),
+                type: 'recommendation',
+                recommendations: document.getElementById('recommendations').value,
+                created_at: new Date().toISOString()
+            };
+            
+            const success = await saveData(data);
+            if (success) {
+                hideAddRecommendationForm();
+            }
+            
+            setLoadingState(button, false);
+        });
+
+        // Update functions for evaluation
+        async function updateProgramStatus(programId, status) {
+            const program = allData.find(item => item.__backendId === programId);
+            if (program) {
+                program.status = status;
+                await updateData(program);
+            }
+        }
+
+        async function updateSuccessNotes(programId, notes) {
+            const program = allData.find(item => item.__backendId === programId);
+            if (program) {
+                program.success_notes = notes;
+                await updateData(program);
+            }
+        }
+
+        async function updateImprovementNotes(programId, notes) {
+            const program = allData.find(item => item.__backendId === programId);
+            if (program) {
+                program.improvement_notes = notes;
+                await updateData(program);
+            }
+        }
+
+        async function updateProblemAnalysis(programId, analysis) {
+            const program = allData.find(item => item.__backendId === programId);
+            if (program) {
+                program.problem_analysis = analysis;
+                await updateData(program);
+            }
+        }
+
+        async function updateMitigationPlan(programId, plan) {
+            const program = allData.find(item => item.__backendId === programId);
+            if (program) {
+                program.mitigation_plan = plan;
+                await updateData(program);
+            }
+        }
+
+        // Delete functions
+        async function deleteSchool(schoolId) {
+            const school = allData.find(item => item.__backendId === schoolId);
+            if (school) {
+                await deleteData(school);
+            }
+        }
+
+        async function deleteProgram(programId) {
+            const program = allData.find(item => item.__backendId === programId);
+            if (program) {
+                await deleteData(program);
+            }
+        }
+
+        async function deleteRecommendation(recId) {
+            const recommendation = allData.find(item => item.__backendId === recId);
+            if (recommendation) {
+                await deleteData(recommendation);
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            // Show login screen by default
+            showLogin();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99eec538f697fd9b',t:'MTc2MzIwOTkzNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
